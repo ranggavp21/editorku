@@ -40,7 +40,7 @@ class MainActivity : Activity() {
     private var textColor = Color.WHITE
     private var textSize = 72
     private var textY = 0f
-    private var height = 1280
+    private var outHeight = 1280
     private var busy = false
 
     private lateinit var player: VideoView
@@ -130,7 +130,7 @@ class MainActivity : Activity() {
             addView(button("✕") { if (!busy) home() })
             addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
             addView(button("1280p ▾") {}.also { b ->
-                b.setOnClickListener { height = if (height == 1280) 1920 else 1280; b.text = "${height}p ▾" }
+                b.setOnClickListener { outHeight = if (outHeight == 1280) 1920 else 1280; b.text = "${outHeight}p ▾" }
             })
             addView(button("Ekspor", accent) { export() })
         }
@@ -202,7 +202,7 @@ class MainActivity : Activity() {
                     button("Suara asli: nyala/mati") { mute = !mute; info.text = if (mute) "Suara asli mati" else "Suara asli nyala" })))
             }
             "Teks" -> {
-                val input = EditText(this).apply { hint = "Ketik teks"; setText(text); setTextColor(Color.WHITE); setHintTextColor(Color.GRAY) }
+                val input = EditText(this).apply { hint = "Ketik teks"; setText(this@MainActivity.text); setTextColor(Color.WHITE); setHintTextColor(Color.GRAY) }
                 panel.addView(input)
                 panel.addView(button("Terapkan", accent) { text = input.text.toString(); drawCaption() })
                 val colors = mapOf("Putih" to Color.WHITE, "Kuning" to Color.YELLOW, "Merah" to Color.RED, "Hijau" to Color.GREEN, "Hitam" to Color.BLACK)
@@ -237,10 +237,10 @@ class MainActivity : Activity() {
             "Vivid" -> fx.add(HslAdjustment.Builder().adjustSaturation(40f).build())
         }
         if (ratio > 0f) fx.add(Presentation.createForAspectRatio(ratio, Presentation.LAYOUT_SCALE_TO_FIT))
-        fx.add(Presentation.createForHeight(height))
+        fx.add(Presentation.createForHeight(outHeight))
         if (text.isNotBlank()) {
             val s = SpannableString(text)
-            s.setSpan(AbsoluteSizeSpan(textSize * height / 1280), 0, s.length, 33)
+            s.setSpan(AbsoluteSizeSpan(textSize * outHeight / 1280), 0, s.length, 33)
             s.setSpan(ForegroundColorSpan(textColor), 0, s.length, 33)
             val place = StaticOverlaySettings.Builder().setBackgroundFrameAnchor(0f, textY).build()
             fx.add(OverlayEffect(ImmutableList.of<TextureOverlay>(TextOverlay.createStaticTextOverlay(s, place))))
